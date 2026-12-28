@@ -41,6 +41,13 @@ export interface Section {
   label: string;
 }
 
+export interface ContactPayload {
+  name: string;
+  email: string;
+  message: string;
+  service?: string;
+}
+
 export type Remote<T> =
   | { status: 'loading' }
   | { status: 'ready'; data: T }

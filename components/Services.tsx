@@ -7,9 +7,10 @@ interface ServicesProps {
   services: Remote<Service[]>;
   onRetry: () => void;
   onBook: (title: string) => void;
+  disabled?: boolean;
 }
 
-const Services: React.FC<ServicesProps> = ({ services, onRetry, onBook }) => {
+const Services: React.FC<ServicesProps> = ({ services, onRetry, onBook, disabled }) => {
   return (
     <section id="services" className="py-20 md:py-28">
       <div className="mx-auto w-[88%] max-w-[1280px]">
@@ -34,6 +35,7 @@ const Services: React.FC<ServicesProps> = ({ services, onRetry, onBook }) => {
               <li key={service.id} className="min-w-0 border-b border-line">
                 <button
                   type="button"
+                  disabled={disabled}
                   onClick={() => onBook(service.title)}
                   aria-label={`Book ${service.title}`}
                   className="group flex h-full w-full items-start justify-between gap-4 px-2 py-5 text-left hover:bg-panel"

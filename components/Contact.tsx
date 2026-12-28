@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { z } from 'zod';
-import type { Service } from '@/types';
+import type { ContactPayload, Service } from '@/types';
+import { submitEnquiry } from '@/services/contactService';
 
 // The production CSP forbids eval; zod's JIT probe would trip it
 z.config({ jitless: true });
@@ -9,38 +10,33 @@ z.config({ jitless: true });
 const ContactSchema = z.object({
   name: z
     .string()
+    .trim()
     .min(2, 'Name must be at least 2 characters')
     .max(100, 'Name must be 100 characters or less')
-    .regex(/^[\p{L}\p{M}0-9\s\-\.'’]+$/u, 'Name contains invalid characters')
-    .transform((val) => val.trim()),
+    .refine((value) => !/[\r\n<>]/.test(value), 'Name contains invalid characters'),
   email: z
     .string()
-    .min(1, 'Email is required')
+    .trim()
+    .toLowerCase()
     .max(255, 'Email is too long')
     .email('Please provide a valid email address')
-    .transform((val) => val.trim().toLowerCase()),
+    .refine((value) => !/[\r\n<>]/.test(value), 'Please provide a valid email address'),
   message: z
     .string()
-    .min(10, 'Message must be at least 10 characters')
-    .max(1000, 'Message must be 1000 characters or less')
-    .transform((val) => val.trim()),
+    .transform((value) => value.replace(/\r\n?/g, '\n').trim())
+    .refine((value) => value.length >= 10, 'Message must be at least 10 characters')
+    .refine((value) => value.length <= 1000, 'Message must be 1000 characters or less'),
 });
 
 type FormData = z.infer<typeof ContactSchema>;
 type FormErrors = Partial<Record<keyof FormData, string>>;
 
-interface ContactResponse {
-  success: boolean;
-  message: string;
-  error?: string;
-  field?: string;
-}
-
 interface ContactProps {
   services: Service[] | null;
   selectedService: string | null;
   serviceFocusRequest: number;
-  onSelectService: (title: string) => void;
+  onSelectService: (title: string | null) => void;
+  onSendingChange?: (sending: boolean) => void;
 }
 
 const OTHER_SERVICE = 'Something else';
@@ -50,6 +46,7 @@ const Contact: React.FC<ContactProps> = ({
   selectedService,
   serviceFocusRequest,
   onSelectService,
+  onSendingChange,
 }) => {
   const [formData, setFormData] = useState<FormData>({
     name: '',
@@ -62,6 +59,7 @@ const Contact: React.FC<ContactProps> = ({
   const [submitError, setSubmitError] = useState<string | null>(null);
   const checkedService = useRef<HTMLInputElement>(null);
   const handledFocusRequest = useRef(0);
+  const submitting = useRef(false);
 
   // Only service rows request focus, including when the same title is chosen again.
   useEffect(() => {
@@ -77,27 +75,16 @@ const Contact: React.FC<ContactProps> = ({
     radio?.labels?.[0]?.scrollIntoView({ block: 'center' });
   }, [serviceFocusRequest, isSubmitted]);
 
-  // Sanitize input to prevent XSS
-  const sanitizeInput = (value: string): string => {
-    return value
-      .replace(/[<>]/g, '') // Remove angle brackets
-      .replace(/[\x00-\x1F\x7F]/g, ''); // Remove control characters
+  const change = (field: keyof FormData, value: string) => {
+    if (submitting.current) return;
+    setFormData(prev => ({ ...prev, [field]: value }));
+    if (errors[field]) setErrors(prev => ({ ...prev, [field]: undefined }));
+    if (submitError) setSubmitError(null);
   };
 
   const handleInputChange = (field: keyof FormData) => (
     e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
-  ) => {
-    const sanitizedValue = sanitizeInput(e.target.value);
-    setFormData(prev => ({ ...prev, [field]: sanitizedValue }));
-    // Clear field-specific error when user starts typing
-    if (errors[field]) {
-      setErrors(prev => ({ ...prev, [field]: undefined }));
-    }
-    // Clear submit error when user makes changes
-    if (submitError) {
-      setSubmitError(null);
-    }
-  };
+  ) => change(field, e.target.value);
 
   const validateForm = (): boolean => {
     try {
@@ -120,45 +107,33 @@ const Contact: React.FC<ContactProps> = ({
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-
-    // Validate form before submission
-    if (!validateForm()) {
-      return;
-    }
-
+    if (submitting.current || isSubmitted || !validateForm()) return;
+    submitting.current = true;
     setIsSubmitting(true);
+    onSendingChange?.(true);
     setSubmitError(null);
-
     try {
-      const response = await fetch('/api/contact', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({ ...formData, service: selectedService ?? undefined }),
-      });
-
-      const data: ContactResponse = await response.json();
-
-      if (response.ok && data.success) {
+      const validated = ContactSchema.parse(formData);
+      const payload: ContactPayload = { name: validated.name, email: validated.email, message: validated.message,
+        ...(selectedService ? { service: selectedService } : {}) };
+      const result = await submitEnquiry(payload);
+      if (result.kind === 'accepted') {
         setIsSubmitted(true);
         setFormData({ name: '', email: '', message: '' });
+        onSelectService(null);
+      } else if (result.kind === 'invalid') {
+        setErrors({ [result.field]: result.message });
       } else {
-        // Handle server validation errors
-        if (data.field) {
-          setErrors({ [data.field]: data.message || data.error });
-        } else {
-          setSubmitError(data.message || data.error || 'The request was not sent. Try again, or email us directly.');
-        }
+        setSubmitError(result.message);
       }
-    } catch {
-      setSubmitError('The request was not sent. Check your connection and try again.');
     } finally {
+      submitting.current = false;
       setIsSubmitting(false);
+      onSendingChange?.(false);
     }
   };
 
-  const isFormValid = formData.name.length >= 2 && formData.email.includes('@') && formData.message.length >= 10;
+  const isFormValid = formData.name.trim().length >= 2 && formData.email.trim().length > 0 && formData.message.trim().length >= 10;
   const options = [...new Set([...(services ?? []).map((service) => service.title), OTHER_SERVICE])];
 
   const fieldClass = (field: keyof FormData) =>
@@ -196,8 +171,8 @@ const Contact: React.FC<ContactProps> = ({
         <div className="rounded-xl bg-panel p-6 md:p-8">
           {isSubmitted ? (
             <div className="py-8">
-              <h3 className="display text-4xl mb-4">Request sent</h3>
-              <p className="text-dust mb-6">We reply within 24 hours.</p>
+              <h3 className="display text-4xl mb-4">Enquiry received</h3>
+              <p role="status" className="text-dust mb-6">We received your enquiry and will reply within 24 hours. This is not yet a confirmed booking.</p>
               <button
                 type="button"
                 onClick={() => setIsSubmitted(false)}
@@ -208,9 +183,14 @@ const Contact: React.FC<ContactProps> = ({
             </div>
           ) : (
             <form onSubmit={handleSubmit} className="space-y-6" noValidate>
-              {submitError && <p role="alert">{submitError}</p>}
+              {submitError && (
+                <div role="alert" className="rounded-md border border-amber p-4">
+                  <p>{submitError}</p>
+                  <a href="mailto:info@studioeighty7.com" className="mt-2 inline-block text-amber underline">Email the studio directly</a>
+                </div>
+              )}
 
-              <fieldset className="min-w-0">
+              <fieldset disabled={isSubmitting} className="min-w-0">
                 <legend className="mb-2 text-sm text-dust">What do you need?</legend>
                 <div className="flex flex-wrap gap-2">
                   {options.map((option) => (
@@ -243,6 +223,7 @@ const Contact: React.FC<ContactProps> = ({
                   autoComplete="name"
                   value={formData.name}
                   onChange={handleInputChange('name')}
+                  disabled={isSubmitting}
                   required
                   maxLength={100}
                   aria-invalid={!!errors.name}
@@ -267,6 +248,7 @@ const Contact: React.FC<ContactProps> = ({
                   autoComplete="email"
                   value={formData.email}
                   onChange={handleInputChange('email')}
+                  disabled={isSubmitting}
                   required
                   maxLength={255}
                   aria-invalid={!!errors.email}
@@ -289,12 +271,13 @@ const Contact: React.FC<ContactProps> = ({
                   name="message"
                   value={formData.message}
                   onChange={handleInputChange('message')}
+                  disabled={isSubmitting}
                   required
                   rows={4}
                   maxLength={1000}
                   aria-invalid={!!errors.message}
                   aria-describedby={errors.message ? 'message-error' : undefined}
-                  className={`${fieldClass('message')} resize-none`}
+                  className={`${fieldClass('message')} resize-y`}
                 />
                 <div className="mt-2 flex justify-between gap-4 text-sm">
                   {errors.message && (
@@ -311,8 +294,9 @@ const Contact: React.FC<ContactProps> = ({
                 disabled={isSubmitting || !isFormValid}
                 className="w-full rounded-md bg-rec px-6 py-3 font-semibold text-bone disabled:opacity-50"
               >
-                {isSubmitting ? 'Sending…' : 'Send request'}
+                {isSubmitting ? 'Sending enquiry…' : 'Send request'}
               </button>
+              {isSubmitting && <p role="status" className="text-dust">Sending your enquiry. Keep this page open until it finishes.</p>}
             </form>
           )}
         </div>

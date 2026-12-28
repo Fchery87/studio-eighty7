@@ -51,7 +51,7 @@ function fixture(request) {
   if (path === '/test.wav') return ['audio/wav', wave];
 }
 
-export async function browser(test) {
+export async function browser(test, { contact } = {}) {
   const profile = mkdtempSync(join(tmpdir(), 'studio-'));
   const chrome = spawn(process.env.CHROME || 'google-chrome-stable', [
     '--headless', '--disable-background-networking', '--host-resolver-rules=MAP * ~NOTFOUND',
@@ -88,9 +88,16 @@ export async function browser(test) {
       if (method === 'Runtime.exceptionThrown' || (method === 'Runtime.consoleAPICalled' && params.type === 'error')) {
         faults.push(params);
       }
-      // No request continues to the network. Reject unknown routes, including any contact POST.
+      // No request continues to the network. Only the booking test opts into contact POSTs.
       if (method !== 'Fetch.requestPaused') return;
       const { request, requestId } = params;
+      if (contact && request.method === 'POST' && request.url === `${origin}/api/contact`) {
+        contact(request.postData, (responseCode, body) => send('Fetch.fulfillRequest', {
+          requestId, responseCode, responseHeaders: [{ name: 'Content-Type', value: 'application/json' }],
+          body: Buffer.from(body).toString('base64'),
+        }));
+        return;
+      }
       const response = fixture(request);
       if (!response) faults.push(`${request.method} ${request.url}`);
       const [type, body] = response || ['text/plain', 'Unexpected request'];

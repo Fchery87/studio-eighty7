@@ -16,10 +16,11 @@ npm run dev:api               # Express on port 8787
 npm run verify                # Node tests, frontend type check and both builds
 npm run build                 # Build for production
 node tests/browser/journey.mjs # Separate offline Chrome journey; build first
+node tests/browser/booking.mjs # Synthetic contact responses; build first
 npm run preview               # Preview production build
 ```
 
-Run individual Node tests by filename, for example `node --test components/player/playback.test.ts`. The browser journey runs separately from verify against the production build on Node 26. It intercepts all page requests before navigation and uses synthetic fixtures. Set `CHROME` to your Chrome or Chromium executable (default `google-chrome-stable`) and optionally `SHOTS` to an existing screenshot directory. There is no lint, formatting check or repository CI. Add regression tests for changed behavior. The legacy setup script expects obsolete mocks. Live Hook Lab evaluations spend provider credit and were not run. Starting Vite alone is local; opening the app requests WordPress content. Preview checks the static build only.
+Run individual Node tests by filename, for example `node --test components/player/playback.test.ts`. The browser journeys run separately from verify against the production build on Node 26. They intercept all page requests before navigation and use synthetic fixtures. Booking responses are synthetic and enabled only in `booking.mjs`; the other journeys reject contact requests. Set `CHROME` to your Chrome or Chromium executable (default `google-chrome-stable`) and optionally `SHOTS` to an existing screenshot directory. There is no lint, formatting check or repository CI. Add regression tests for changed behavior. The legacy setup script expects obsolete mocks. Live Hook Lab evaluations spend provider credit and were not run. Starting Vite alone is local; opening the app requests WordPress content. Preview checks the static build only.
 
 ## Conventions
 - TypeScript strict mode is enabled on the server only. Keep new code typed.

@@ -1,6 +1,6 @@
 # Spec: Booking enquiries via the studio mailbox
 
-Status: agreed
+Status: built
 Related: [Studio modernization](studio-modernization.md)
 
 ## Problem

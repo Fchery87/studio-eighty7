@@ -18,6 +18,7 @@ const App: React.FC = () => {
   const [remoteAlbums] = useRemote(fetchAlbums);
   const [selectedService, setSelectedService] = useState<string | null>(null);
   const [serviceFocusRequest, setServiceFocusRequest] = useState(0);
+  const [isSending, setIsSending] = useState(false);
 
   // Records are optional, so a failed load hides the section instead of showing an error
   const albums = remoteAlbums.status === 'ready' ? remoteAlbums.data : [];
@@ -27,6 +28,7 @@ const App: React.FC = () => {
   );
 
   const bookService = (title: string) => {
+    if (isSending) return;
     setSelectedService(title);
     setServiceFocusRequest((request) => request + 1);
   };
@@ -38,7 +40,7 @@ const App: React.FC = () => {
         <main>
           <Hero />
           <Listen />
-          <Services services={services} onRetry={retryServices} onBook={bookService} />
+          <Services services={services} onRetry={retryServices} onBook={bookService} disabled={isSending} />
           <Albums albums={albums} />
           <About />
           <AiOracle />
@@ -47,6 +49,7 @@ const App: React.FC = () => {
             selectedService={selectedService}
             serviceFocusRequest={serviceFocusRequest}
             onSelectService={setSelectedService}
+            onSendingChange={setIsSending}
           />
         </main>
         <Footer sections={sections} />
