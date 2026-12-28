@@ -45,32 +45,36 @@ const Header: React.FC<HeaderProps> = ({ sections }) => {
       setMenuOpen(false);
       menuButtonRef.current?.focus();
     };
+    const desktop = window.matchMedia('(min-width: 64rem)');
+    const closeMenu = () => setMenuOpen(false);
+    desktop.addEventListener('change', closeMenu);
     document.body.style.overflow = 'hidden';
     window.addEventListener('keydown', onKeyDown);
     return () => {
       document.body.style.overflow = '';
+      desktop.removeEventListener('change', closeMenu);
       window.removeEventListener('keydown', onKeyDown);
     };
   }, [menuOpen]);
 
-  const playButton = status !== 'idle' && <PlaybackButton placement="header" />;
+  const selected = track && status !== 'idle';
 
   return (
     <>
       <header
-        className={`sticky top-0 z-50 h-16 border-b bg-walnut/85 backdrop-blur ${
+        className={`sticky top-0 z-50 h-16 border-b bg-walnut ${
           scrolled ? 'border-line' : 'border-transparent'
         }`}
       >
-        <div className="mx-auto flex h-full max-w-[1200px] items-center gap-6 px-6">
-          <a href="#" className="flex shrink-0 items-center gap-3">
+        <div className="mx-auto flex h-full max-w-[1200px] items-center gap-3 px-4 sm:px-6 xl:gap-6">
+          <a href="#" aria-label="Studio Eighty7" onClick={() => setMenuOpen(false)} className="flex min-h-11 min-w-11 shrink-0 items-center justify-center gap-3">
             <span className="data flex size-8 items-center justify-center rounded-full bg-rec text-sm text-bone">
               87
             </span>
-            <span className="display text-base">Studio Eighty7</span>
+            <span className={`display text-base ${selected ? 'hidden sm:inline' : ''}`}>Studio Eighty7</span>
           </a>
 
-          <nav aria-label="Sections" className="hidden lg:flex items-center gap-6 ml-auto">
+          <nav aria-label="Sections" className="hidden lg:flex items-center gap-4 xl:gap-6 ml-auto whitespace-nowrap">
             {sections.filter(({ id }) => id !== 'book').map(({ id, label }) => {
               const active = id === activeId;
               return (
@@ -78,7 +82,7 @@ const Header: React.FC<HeaderProps> = ({ sections }) => {
                   key={id}
                   href={`#${id}`}
                   aria-current={active ? 'true' : undefined}
-                  className={`py-1 text-sm border-b-2 ${
+                  className={`flex min-h-11 min-w-11 items-center justify-center text-sm border-b-2 hover:underline ${
                     active ? 'border-amber text-bone' : 'border-transparent text-dust hover:text-bone'
                   }`}
                 >
@@ -88,29 +92,26 @@ const Header: React.FC<HeaderProps> = ({ sections }) => {
             })}
           </nav>
 
-          {track && status !== 'idle' && (
-            <div className="hidden lg:flex w-48 shrink-0 items-center gap-3">
-              {playButton}
-              <div className="min-w-0 flex-1">
-                <a href="#listen" className="block truncate text-sm">
-                  {track.title}
-                </a>
-                <div className="h-0.5 bg-line">
+          {selected && (
+            <div className="ml-auto flex min-w-0 flex-1 items-center gap-3 sm:max-w-64 lg:ml-0 lg:max-w-52">
+              <PlaybackButton placement="header" />
+              <a href="#listen" title={track.title} onClick={() => setMenuOpen(false)} className="flex min-h-11 min-w-0 flex-1 flex-col justify-center gap-1 text-sm hover:underline">
+                <span className="truncate">{track.title}</span>
+                <div aria-hidden="true" className="h-0.5 bg-line">
                   <div className="h-full bg-amber" style={{ width: `${progress}%` }} />
                 </div>
-              </div>
+              </a>
             </div>
           )}
 
           <a
             href="#book"
-            className="hidden lg:inline-flex shrink-0 items-center rounded-md bg-rec px-4 py-2 text-sm font-semibold text-bone"
+            className="hidden lg:inline-flex min-h-11 shrink-0 items-center rounded-full bg-rec px-4 py-2 text-sm font-semibold text-bone hover:underline"
           >
             Book a session
           </a>
 
-          <div className="ml-auto flex items-center gap-3 lg:hidden">
-            {playButton}
+          <div className="ml-auto shrink-0 lg:hidden">
             <button
               ref={menuButtonRef}
               type="button"
@@ -118,7 +119,7 @@ const Header: React.FC<HeaderProps> = ({ sections }) => {
               aria-expanded={menuOpen}
               aria-controls="mobile-menu"
               onClick={() => setMenuOpen((open) => !open)}
-              className="p-1"
+              className="flex size-11 items-center justify-center"
             >
               {menuOpen ? <X size={28} /> : <Menu size={28} />}
             </button>
@@ -129,6 +130,11 @@ const Header: React.FC<HeaderProps> = ({ sections }) => {
       {menuOpen && (
         <div
           id="mobile-menu"
+          onBlur={(event) => {
+            if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget) && event.relatedTarget !== menuButtonRef.current) {
+              setMenuOpen(false);
+            }
+          }}
           className="fixed inset-x-0 bottom-0 top-16 z-40 overflow-y-auto bg-walnut px-6 py-8 lg:hidden"
         >
           <nav aria-label="Sections" className="flex flex-col gap-6">
@@ -138,7 +144,7 @@ const Header: React.FC<HeaderProps> = ({ sections }) => {
                 href={`#${id}`}
                 aria-current={id === activeId ? 'true' : undefined}
                 onClick={() => setMenuOpen(false)}
-                className={`display text-4xl ${id === activeId ? 'text-bone' : 'text-dust'}`}
+                className={`display min-h-11 text-4xl hover:underline ${id === activeId ? 'text-bone' : 'text-dust'}`}
               >
                 {label}
               </a>
