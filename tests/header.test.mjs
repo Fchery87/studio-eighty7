@@ -6,7 +6,7 @@ import { createServer } from 'vite';
 
 const vite = await createServer({
   cacheDir: 'node_modules/.vite-header-test',
-  server: { middlewareMode: true, hmr: false },
+  server: { middlewareMode: true, hmr: false, ws: false },
   optimizeDeps: { noDiscovery: true },
   plugins: [{
     name: 'selected-track',

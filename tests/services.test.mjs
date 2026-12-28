@@ -6,7 +6,7 @@ import { createServer } from 'vite';
 
 const vite = await createServer({
   cacheDir: 'node_modules/.vite-services-test',
-  server: { middlewareMode: true, hmr: false },
+  server: { middlewareMode: true, hmr: false, ws: false },
   optimizeDeps: { noDiscovery: true },
 });
 after(() => vite.close());

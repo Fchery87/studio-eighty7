@@ -1,6 +1,6 @@
 # Spec: Studio Eighty7 modernization
 
-Status: agreed
+Status: built
 Related: [Studio previews](../prototypes/studio/index.html)
 
 ## Problem
