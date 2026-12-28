@@ -14,68 +14,16 @@ import type { Remote, Track } from '@/types';
 import { formatTime } from './formatTime';
 import { useRemote } from '../useRemote';
 
-type PlayerStatus = 'idle' | 'playing' | 'paused';
-type PlayerState = { tracks: Track[]; index: number; status: PlayerStatus };
-type PlayerAction =
-  | { type: 'loaded'; tracks: Track[] }
-  | { type: 'select'; index: number }
-  | { type: 'toggle' }
-  | { type: 'next' }
-  | { type: 'prev' }
-  | { type: 'ended' };
+import { initialState, isPlayable, playbackError, reducer, type PlayerState } from './playback';
 
-const isPlayable = (track: Track | undefined) => Boolean(track?.audioUrl);
-
-// Walks from `from` in the given direction, wrapping, to the first playable track
-const findPlayable = (tracks: Track[], from: number, direction: 1 | -1) => {
-  for (let step = 1; step <= tracks.length; step++) {
-    const index = (((from + direction * step) % tracks.length) + tracks.length) % tracks.length;
-    if (isPlayable(tracks[index])) return index;
-  }
-  return -1;
-};
-
-const reducer = (state: PlayerState, action: PlayerAction): PlayerState => {
-  switch (action.type) {
-    case 'loaded':
-      return { tracks: action.tracks, index: 0, status: 'idle' };
-    case 'select':
-      return isPlayable(state.tracks[action.index])
-        ? { ...state, index: action.index, status: 'playing' }
-        : state;
-    case 'toggle':
-      if (!isPlayable(state.tracks[state.index])) return state;
-      return { ...state, status: state.status === 'playing' ? 'paused' : 'playing' };
-    case 'next':
-    case 'prev': {
-      const index = findPlayable(
-        state.tracks,
-        state.index,
-        action.type === 'next' ? 1 : -1
-      );
-      return index === -1 ? state : { ...state, index, status: 'playing' };
-    }
-    case 'ended': {
-      const index = state.tracks.findIndex(
-        (track, i) => i > state.index && isPlayable(track)
-      );
-      return index === -1
-        ? { ...state, status: 'paused' }
-        : { ...state, index, status: 'playing' };
-    }
-  }
-};
-
-interface PlayerContextValue {
-  tracks: Track[];
+interface PlayerContextValue extends Omit<PlayerState, 'attempt'> {
   loadStatus: Remote<Track[]>['status'];
   retryTracks: () => void;
-  index: number;
+  retryPlayback: () => void;
+  toggleMotion: () => void;
+  playbackError: string | null;
   track: Track | undefined;
-  status: PlayerStatus;
-  currentTime: number;
   duration: number;
-  volume: number;
   muted: boolean;
   durations: Record<string, string>;
   select: (index: number) => void;
@@ -97,15 +45,10 @@ const isTypingTarget = (target: EventTarget | null) =>
 export const PlayerProvider: React.FC<{ children: React.ReactNode }> = ({
   children,
 }) => {
-  const [{ tracks, index, status }, dispatch] = useReducer(reducer, {
-    tracks: [],
-    index: 0,
-    status: 'idle',
-  });
+  const [state, dispatch] = useReducer(reducer, initialState);
+  const { tracks, index, status, attempt, wantsPlay, volume } = state;
   const [remoteTracks, retryTracks] = useRemote(fetchTracks);
-  const [currentTime, setCurrentTime] = useState(0);
   const [duration, setDuration] = useState(0);
-  const [volume, setVolumeState] = useState(0.8);
   const [muted, setMuted] = useState(false);
   const [durations, setDurations] = useState<Record<string, string>>({});
 
@@ -120,7 +63,7 @@ export const PlayerProvider: React.FC<{ children: React.ReactNode }> = ({
   // Read every track's length in the background so the list shows real times
   useEffect(() => {
     const probes = tracks
-      .filter((t) => t.audioUrl)
+      .filter(isPlayable)
       .map((t) => {
         const probe = new Audio();
         probe.preload = 'metadata';
@@ -140,16 +83,17 @@ export const PlayerProvider: React.FC<{ children: React.ReactNode }> = ({
   useEffect(() => {
     const audio = audioRef.current;
     if (!audio) return;
-    if (status === 'playing') {
-      // A rejected play() is an interrupted load or blocked autoplay; the next user action retries
-      audio.play().catch(() => {});
+    if (wantsPlay) {
+      audio.play().then(
+        () => dispatch({ type: 'playing', attempt }),
+        () => dispatch({ type: 'failed', attempt })
+      );
     } else {
       audio.pause();
     }
-  }, [status, track?.audioUrl]);
+  }, [attempt, wantsPlay]);
 
   useEffect(() => {
-    setCurrentTime(0);
     setDuration(0);
   }, [track?.id]);
 
@@ -174,16 +118,20 @@ export const PlayerProvider: React.FC<{ children: React.ReactNode }> = ({
 
   const select = useCallback((i: number) => dispatch({ type: 'select', index: i }), []);
   const toggle = useCallback(() => dispatch({ type: 'toggle' }), []);
+  const retryPlayback = useCallback(() => dispatch({ type: 'retryPlayback' }), []);
+  const toggleMotion = useCallback(() => dispatch({ type: 'toggleMotion' }), []);
   const next = useCallback(() => dispatch({ type: 'next' }), []);
   const prev = useCallback(() => dispatch({ type: 'prev' }), []);
 
   const seek = useCallback((time: number) => {
-    setCurrentTime(time);
+    if (!Number.isFinite(time)) return;
+    dispatch({ type: 'time', seconds: time });
     if (audioRef.current) audioRef.current.currentTime = time;
   }, []);
 
   const setVolume = useCallback((value: number) => {
-    setVolumeState(value);
+    if (!Number.isFinite(value)) return;
+    dispatch({ type: 'volume', value });
     if (value > 0) setMuted(false);
   }, []);
 
@@ -194,10 +142,15 @@ export const PlayerProvider: React.FC<{ children: React.ReactNode }> = ({
       tracks,
       loadStatus: remoteTracks.status,
       retryTracks,
+      retryPlayback,
+      toggleMotion,
+      motionEnabled: state.motionEnabled,
+      wantsPlay,
+      playbackError: playbackError(status),
       index,
       track,
       status,
-      currentTime,
+      currentTime: state.currentTime,
       duration,
       volume,
       muted,
@@ -211,15 +164,13 @@ export const PlayerProvider: React.FC<{ children: React.ReactNode }> = ({
       toggleMute,
     }),
     [
-      tracks,
+      state,
       remoteTracks.status,
       retryTracks,
-      index,
+      retryPlayback,
+      toggleMotion,
       track,
-      status,
-      currentTime,
       duration,
-      volume,
       muted,
       durations,
       select,
@@ -237,11 +188,11 @@ export const PlayerProvider: React.FC<{ children: React.ReactNode }> = ({
       {children}
       <audio
         ref={audioRef}
-        src={track?.audioUrl || undefined}
+        src={track?.audioUrl.trim() || undefined}
         preload="metadata"
-        onTimeUpdate={(e) => setCurrentTime(e.currentTarget.currentTime)}
+        onTimeUpdate={(e) => dispatch({ type: 'time', seconds: e.currentTarget.currentTime })}
         onLoadedMetadata={(e) => setDuration(e.currentTarget.duration)}
-        onEnded={() => dispatch({ type: 'ended' })}
+        onEnded={() => dispatch({ type: 'ended', attempt })}
       />
     </PlayerContext.Provider>
   );
