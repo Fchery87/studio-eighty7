@@ -198,3 +198,11 @@ All errors return JSON with `error` and `message` fields for consistent client-s
 ## License
 
 ISC
+
+## Booking email
+
+Booking requests use authenticated SMTP and deliver to one inbox. Set `SMTP_HOST`, `SMTP_PORT` (587 with STARTTLS or 465 with implicit TLS), `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM` and `SMTP_TO` in `server/.env`. Use a mailbox app password, not a normal login password, and keep the file out of git. Missing or invalid settings leave the Hook lab working and make booking return 503. No credential is sent to the browser.
+
+SMTP acceptance is confirmed before the API reports success. A 502 with `uncertain: true` means the handoff could not be confirmed; check the inbox before retrying to avoid a duplicate. A definite rejection allows retry. Short-lived in-memory deduplication handles concurrent/recent copies on one running server only; no enquiry or queue is stored on disk. After restart, duplicates are possible. Restrict the mailbox to the studio and verify the real recipient with a synthetic message before release.
+
+To roll back, revert the relevant local commits and keep the booking form unavailable until delivery is configured. Do not leave a version that reports success without sending.
