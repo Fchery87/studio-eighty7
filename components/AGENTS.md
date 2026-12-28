@@ -6,7 +6,7 @@ React functional components for Studio Eighty7 website page sections. Each compo
 ## Patterns & Conventions
 
 ### File Organization
-- All components are named exports: `export default ComponentName`
+- Section components use default exports: `export default ComponentName`
 - File name matches component name: `Hero.tsx` exports `Hero`
 - One component per file
 - Section components organized by page flow (order in App.tsx)
@@ -36,14 +36,14 @@ export default ComponentName;
 
 ### ✅ DO
 - Use `React.FC` type for all components
-- Use `<section>` elements whose `id` matches an entry in `SECTIONS` (`constants.ts`). Header, footer and scroll-spy all read that registry
-- Import icons from `lucide-react` only (see `components/Hero.tsx:3`)
+- Use `<section>` elements whose `id` matches an entry in `SECTIONS` (`../constants.ts`). Header, footer and scroll-spy all read that registry
+- Import icons from `lucide-react` only (see `Hero.tsx`)
 - Use Tailwind utility classes for styling
 - Copy patterns from existing components
-- Use the brand tokens from `index.css` `@theme`: `walnut`, `panel`, `line`, `bone`, `dust`, `amber`, `rec`. Tailwind's default palette is reset, so `red-500` etc. do not exist
+- Use the brand tokens from `../index.css` `@theme`: `walnut`, `panel`, `line`, `bone`, `dust`, `amber`, `rec`. Tailwind's default palette is reset, so `red-500` etc. do not exist
 - `rec` red means sound or booking (play state, primary CTA, logo). Do not use it for decoration
 - Type is Archivo only. Use the `display` utility for headings and `data` for numbers and times
-- Read and control playback through `usePlayer()` (`components/player/PlayerProvider.tsx`). Never create another `<audio>` element
+- Read and control playback through `usePlayer()` (`player/PlayerProvider.tsx`). Never create another `<audio>` element
 - Apply responsive breakpoints: `md:`, `lg:`
 - Use `const [state, setState] = useState()` for state management
 - Use `useEffect` for side effects and data loading
@@ -53,34 +53,34 @@ export default ComponentName;
 - Import icons from other libraries
 - Hardcode colors (use Tailwind color tokens)
 - Mix different styling approaches (stick to Tailwind)
-- Create files in other directories (all components go in `components/`)
+- Create UI components outside this directory
 
 ### Component Examples
-- **Player consumer**: `components/Hero.tsx`, `components/Listen.tsx`
-- **Form with state management**: `components/AiOracle.tsx`
-- **Booking form with zod validation**: `components/Contact.tsx`
-- **Navigation with mobile menu and mini transport**: `components/Header.tsx`
+- **Player consumer**: `Hero.tsx`, `Listen.tsx`
+- **Form with state management**: `AiOracle.tsx`
+- **Booking form with zod validation**: `Contact.tsx`
+- **Navigation with mobile menu and mini transport**: `Header.tsx`
 
 ## Touch Points / Key Files
-- Component entry point: `App.tsx` (imports and renders all components)
+- Component entry point: `../App.tsx` (imports and renders page sections)
 - Icon library: All icons from `lucide-react`
-- Tailwind v4 tokens and custom CSS: `index.css`
-- Constants: `constants.ts` (import static data as needed)
-- Types: `types.ts` (import TypeScript interfaces as needed)
+- Tailwind v4 tokens and custom CSS: `../index.css`
+- Constants: `../constants.ts` (import static data as needed)
+- Types: `../types.ts` (import TypeScript interfaces as needed)
 
 ## JIT Index Hints
-- Find a component: `rg -n "const \w+: React\.FC" components/`
-- Find icon usage: `rg -n "from 'lucide-react'" components/`
-- Find service imports: `rg -n "from '\.\./services" components/`
-- Find sections with IDs: `rg -n 'id="' components/`
+From this directory:
+```bash
+rg -n 'const \w+: React\.FC|lucide-react|services/|<section' -g '*.tsx'
+```
 
 ## Common Gotchas
 - Icons from `lucide-react` need `size={number}` prop
 - All sections must have `id` attributes for navigation links
-- Range inputs use the `.range` class in `index.css`. Set `--fill` for the WebKit progress fill
+- Range inputs use the `.range` class in `../index.css`. Set `--fill` for the WebKit progress fill
 - Mobile menu pattern: `hidden md:flex` for desktop, conditional render for mobile
 
 ## Pre-PR Checks
 ```bash
-npm run build  # Ensure build succeeds with new component
+npm run verify  # From the repository root
 ```
