@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="title">
+  <title id="title">Studio Eighty7 — Tape Loop, maskable</title>
+  <rect width="512" height="512" fill="#1a1411"/>
+  <path d="M256 256 C208 152 88 160 88 256 C88 352 208 360 256 256 C304 152 424 160 424 256 C424 352 304 360 256 256" fill="none" stroke="#efe7da" stroke-width="44" stroke-linecap="round"/>
+  <circle cx="152" cy="256" r="28" fill="#f0a23b"/>
+  <circle cx="360" cy="256" r="28" fill="#f0a23b"/>
+  <circle cx="256" cy="256" r="20" fill="#c9211c"/>
+</svg>

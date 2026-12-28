@@ -59,3 +59,4 @@ Keep Play, loading/cancel, Pause and Retry in a stable position. The sticky head
 
 ## Do's and Don'ts
 Keep decorative graphics out of the accessibility tree. Always offer a keyboard path. Avoid fabricated CMS entries, track durations and simulated audio measurements.
+- Use the [favicon pack](public/brand/favicon/README.md) and its [design sheet](public/brand/favicon/preview.html) for browser and app icons: a walnut tile with a continuous bone tape-loop ribbon, amber spools and a recording-red loop point. The 16px export uses a simplified small cut (`favicon-small.svg`); full details appear from 32px up; maskable sources are full bleed.

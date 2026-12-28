@@ -1,0 +1,287 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#1a1411">
+  <title>Studio Eighty7 — Tape Loop Favicon Pack</title>
+  <link rel="icon" href="./favicon.svg" type="image/svg+xml">
+  <style>
+    :root {
+      --walnut: #1a1411;
+      --panel: #241c18;
+      --line: #3a2e27;
+      --bone: #efe7da;
+      --dust: #a39585;
+      --amber: #f0a23b;
+      --rec: #c9211c;
+      color-scheme: dark;
+      font-family: Archivo, "Helvetica Neue", Arial, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body { margin: 0; background: var(--walnut); color: var(--bone); line-height: 1.55; }
+    a { color: var(--amber); }
+    img { display: block; max-width: 100%; }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .9em; }
+    .wrap { width: min(88%, 1180px); margin: 0 auto; }
+    header.top { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: 1.25rem 0; border-bottom: 1px solid var(--line); }
+    .brand { display: flex; align-items: center; gap: .75rem; color: var(--bone); text-decoration: none; font-weight: 900; letter-spacing: -.04em; }
+    .brand img { width: 32px; height: 32px; border-radius: 8px; }
+    .eyebrow { margin: 0; color: var(--amber); font-size: .72rem; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; }
+    .hero { display: grid; grid-template-columns: 1.15fr .85fr; align-items: center; gap: clamp(2rem, 7vw, 6rem); padding: clamp(3rem, 8vw, 7rem) 0; }
+    h1 { margin: .35rem 0 1rem; font-size: clamp(3rem, 8vw, 6.5rem); line-height: .88; letter-spacing: -.065em; font-weight: 900; }
+    .lede { max-width: 46ch; color: var(--dust); font-size: clamp(1rem, 2vw, 1.25rem); }
+    .pills { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1.75rem; }
+    .pill { border: 1px solid var(--line); border-radius: 999px; padding: .45rem .8rem; font-size: .78rem; color: var(--bone); }
+    .hero-art { position: relative; display: grid; place-items: center; aspect-ratio: 1; }
+    .hero-art::before { content: ""; position: absolute; inset: 8%; border-radius: 50%; background: radial-gradient(circle at 50% 50%, #3a2e27 0, #241c18 45%, transparent 70%); opacity: .9; filter: blur(6px); }
+    .hero-art img { position: relative; width: min(100%, 470px); height: auto; border-radius: 22%; box-shadow: 0 32px 80px #0009; }
+    .rule { height: 1px; background: var(--line); }
+    section { padding: clamp(2.5rem, 6vw, 4.5rem) 0; }
+    .kicker { display: flex; align-items: center; gap: 1rem; margin-bottom: 2rem; }
+    .kicker span { color: var(--amber); font-size: .74rem; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; white-space: nowrap; }
+    .kicker::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+    h2 { margin: 0 0 .65rem; font-size: clamp(1.8rem, 4vw, 3rem); line-height: 1; letter-spacing: -.045em; }
+    .sub { max-width: 65ch; margin: 0 0 2rem; color: var(--dust); }
+    .ladder { display: grid; grid-template-columns: repeat(6, 1fr); gap: 1rem; align-items: stretch; }
+    .tile { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 1rem; min-height: 210px; padding: 1.25rem .75rem; border: 1px solid var(--line); border-radius: 14px; background: var(--panel); }
+    .tile.light { background: var(--bone); color: var(--walnut); border-color: #d3c8b8; }
+    .tile.red { background: var(--rec); border-color: var(--rec); color: var(--bone); }
+    .tile.amber { background: var(--amber); border-color: var(--amber); color: var(--walnut); }
+    .tile small { font-family: ui-monospace, monospace; font-size: .72rem; opacity: .78; }
+    .tile .pixel { image-rendering: pixelated; }
+    .tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+    .browser { border: 1px solid var(--line); border-radius: 14px; overflow: hidden; background: var(--panel); }
+    .browser-bar { display: flex; align-items: flex-end; gap: .5rem; padding: .7rem .8rem 0; background: #d8d2c9; color: #493f38; }
+    .browser.dark .browser-bar { background: #120e0c; color: var(--dust); }
+    .tab { display: flex; align-items: center; gap: .45rem; max-width: 62%; padding: .55rem .85rem; border-radius: 9px 9px 0 0; background: #f4f0ea; font-size: .8rem; white-space: nowrap; }
+    .browser.dark .tab { background: #29221e; color: var(--bone); }
+    .tab img { width: 16px; height: 16px; }
+    .tab .tab32 { width: 32px; height: 32px; }
+    .browser-row { display: flex; align-items: center; gap: .6rem; padding: .7rem 1rem; color: var(--dust); font-size: .75rem; }
+    .browser-row strong { color: var(--bone); font-weight: 600; }
+    .cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; }
+    .card { padding: 1.5rem; border: 1px solid var(--line); border-radius: 14px; background: var(--panel); }
+    .card h3 { margin: .9rem 0 .4rem; font-size: 1.15rem; letter-spacing: -.02em; }
+    .card p { margin: 0; color: var(--dust); font-size: .92rem; }
+    .card .mark { width: 86px; height: 86px; }
+    .spec-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; align-items: center; }
+    .anatomy { position: relative; display: grid; place-items: center; aspect-ratio: 1; max-width: 480px; width: 100%; margin: auto; border-radius: 28px; background: repeating-linear-gradient(0deg, transparent 0 39px, #ffffff0d 39px 40px), repeating-linear-gradient(90deg, transparent 0 39px, #ffffff0d 39px 40px), var(--panel); border: 1px solid var(--line); }
+    .anatomy img { width: 82%; }
+    .anatomy .measure { position: absolute; inset: 5%; border: 1px dashed #f0a23b99; border-radius: 18%; pointer-events: none; }
+    .anatomy .safe { position: absolute; width: 55%; aspect-ratio: 1; border: 1px dashed #efe7da80; border-radius: 50%; pointer-events: none; }
+    .anatomy-label { position: absolute; bottom: .85rem; left: 1rem; color: var(--dust); font: .7rem ui-monospace, monospace; text-transform: uppercase; letter-spacing: .08em; }
+    .spec-list { display: grid; gap: .7rem; margin: 0; padding: 0; list-style: none; }
+    .spec-list li { display: grid; grid-template-columns: 110px 1fr; gap: 1rem; padding-bottom: .7rem; border-bottom: 1px solid var(--line); }
+    .spec-list li strong { color: var(--amber); font-size: .72rem; letter-spacing: .1em; text-transform: uppercase; }
+    .spec-list li span { color: var(--dust); font-size: .92rem; }
+    .swatches { display: grid; grid-template-columns: repeat(4, 1fr); gap: .75rem; }
+    .swatch { border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: var(--panel); }
+    .swatch .chip { height: 88px; border-bottom: 1px solid var(--line); }
+    .swatch .meta { padding: .75rem; }
+    .swatch b { display: block; font-size: .85rem; }
+    .swatch code { color: var(--dust); font-size: .75rem; }
+    .rules { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+    .rules .card strong { display: inline-flex; align-items: center; gap: .45rem; color: var(--amber); font-size: .76rem; letter-spacing: .12em; text-transform: uppercase; }
+    .rules .card.dont strong { color: var(--rec); }
+    .rules ul { margin: 1rem 0 0; padding-left: 1.1rem; color: var(--dust); }
+    .rules li + li { margin-top: .5rem; }
+    .table-wrap { overflow-x: auto; }
+    .files { width: 100%; border-collapse: collapse; font-size: .86rem; }
+    .files th, .files td { padding: .7rem .75rem; border-bottom: 1px solid var(--line); text-align: left; overflow-wrap: anywhere; }
+    .files th { color: var(--dust); font-size: .7rem; letter-spacing: .12em; text-transform: uppercase; }
+    .files td:first-child { font-family: ui-monospace, monospace; color: var(--bone); }
+    .files td:nth-child(2) { color: var(--amber); }
+    .files td:last-child { color: var(--dust); }
+    footer { display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; padding: 2rem 0 3rem; color: var(--dust); font-size: .78rem; border-top: 1px solid var(--line); }
+    @media (max-width: 860px) {
+      .hero, .spec-grid { grid-template-columns: 1fr; }
+      .hero-art { max-width: 380px; margin: 0 auto; }
+      .ladder { grid-template-columns: repeat(3, 1fr); }
+      .tabs, .rules { grid-template-columns: 1fr; }
+      .cards { grid-template-columns: 1fr; }
+      .swatches { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 520px) {
+      .ladder { grid-template-columns: repeat(2, 1fr); }
+      .files { font-size: .76rem; }
+      .files th, .files td { padding: .6rem .4rem; }
+    }
+    @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="top">
+      <a class="brand" href="#top"><img src="./favicon.svg" alt="">Studio Eighty7</a>
+      <p class="eyebrow">Tape Loop favicon pack · v2.0</p>
+    </header>
+
+    <main id="top">
+      <section class="hero">
+        <div>
+          <p class="eyebrow">Fresh direction · E1 selected</p>
+          <h1>One loop.<br>Every tab.</h1>
+          <p class="lede">A continuous tape ribbon bending into an 8, with amber spools and a recording-red loop point on a walnut sleeve tile. One simple studio symbol that stays legible from 16 to 512 pixels.</p>
+          <div class="pills">
+            <span class="pill">Vector-led</span>
+            <span class="pill">16–512 px</span>
+            <span class="pill">PWA + iOS + Safari</span>
+            <span class="pill">Font-independent</span>
+          </div>
+        </div>
+        <div class="hero-art">
+          <img src="./icon-512.png" width="470" height="470" alt="Studio Eighty7 Tape Loop icon">
+        </div>
+      </section>
+
+      <div class="rule"></div>
+
+      <section aria-labelledby="sizes">
+        <div class="kicker"><span>01 / Size ladder</span></div>
+        <h2 id="sizes">Clean at 16. Confident at 512.</h2>
+        <p class="sub">The 16px export uses a dedicated small cut: heavier ribbon and one amber center dot. From 32px up, the full mark reveals the two amber tape spools and the red loop point.</p>
+        <div class="ladder">
+          <div class="tile"><img class="pixel" src="./favicon-16x16.png" width="64" height="64" alt="Tape Loop favicon at 16 pixels enlarged four times"><small>16 px small cut</small></div>
+          <div class="tile"><img class="pixel" src="./favicon-32x32.png" width="96" height="96" alt="Tape Loop favicon at 32 pixels enlarged three times"><small>32 px full mark</small></div>
+          <div class="tile"><img src="./favicon-48x48.png" width="96" height="96" alt="Tape Loop favicon at 48 pixels"><small>48 px full mark</small></div>
+          <div class="tile light"><img src="./icon-192.png" width="112" height="112" alt="Tape Loop app icon at 192 pixels"><small>192 px on bone</small></div>
+          <div class="tile red"><img src="./icon-192.png" width="112" height="112" alt="Tape Loop app icon on red"><small>On rec red</small></div>
+          <div class="tile amber"><img src="./icon-maskable-512.png" width="112" height="112" alt="Maskable Tape Loop icon on amber"><small>Maskable</small></div>
+        </div>
+      </section>
+
+      <section aria-labelledby="tabs">
+        <div class="kicker"><span>02 / In the browser</span></div>
+        <h2 id="tabs">The tab test</h2>
+        <p class="sub">The bone ribbon reads cleanly on light and dark browser chrome. The amber dot gives the tiny tab a warm anchor; at 32px the full two-spool mark comes through.</p>
+        <div class="tabs">
+          <div class="browser">
+            <div class="browser-bar">
+              <div class="tab"><img src="./favicon-16x16.png" width="16" height="16" alt="">Studio Eighty7</div>
+              <div class="tab"><img class="tab32" src="./favicon-32x32.png" width="32" height="32" alt="">Studio Eighty7</div>
+            </div>
+            <div class="browser-row"><strong>Records made right here.</strong><span>studioeighty7.com</span></div>
+          </div>
+          <div class="browser dark">
+            <div class="browser-bar">
+              <div class="tab"><img src="./favicon-16x16.png" width="16" height="16" alt="">Studio Eighty7</div>
+              <div class="tab"><img class="tab32" src="./favicon-32x32.png" width="32" height="32" alt="">Studio Eighty7</div>
+            </div>
+            <div class="browser-row"><strong>Records made right here.</strong><span>studioeighty7.com</span></div>
+          </div>
+        </div>
+      </section>
+
+      <section aria-labelledby="family">
+        <div class="kicker"><span>03 / Icon family</span></div>
+        <h2 id="family">Three cuts, one story</h2>
+        <div class="cards">
+          <article class="card">
+            <img class="mark" src="./favicon-small.svg" alt="Tape Loop small cut vector">
+            <h3>16px small cut</h3>
+            <p>Thicker ribbon, single amber center dot, no red dot. Tuned for a 16px tab where fine detail would blur into noise.</p>
+          </article>
+          <article class="card">
+            <img class="mark" src="./icon.svg" alt="Tape Loop full vector mark">
+            <h3>Full tape loop</h3>
+            <p>64-unit and 512-unit vector sources with continuous bone ribbon, two amber spools and red loop point. Used from 32px up.</p>
+          </article>
+          <article class="card">
+            <img class="mark" src="./maskable.svg" alt="Maskable Tape Loop vector">
+            <h3>Maskable &amp; Apple</h3>
+            <p>Full-bleed walnut square with the loop inside the centered safe zone. Survives circle, squircle and Apple masks without clipping.</p>
+          </article>
+        </div>
+      </section>
+
+      <section aria-labelledby="anatomy">
+        <div class="kicker"><span>04 / Construction</span></div>
+        <h2 id="anatomy">One continuous path</h2>
+        <div class="spec-grid">
+          <div class="anatomy" aria-label="Tape Loop icon construction diagram">
+            <div class="measure"></div>
+            <div class="safe"></div>
+            <img src="./icon.svg" alt="">
+            <span class="anatomy-label">dashed: tile bounds · circle: maskable safe zone</span>
+          </div>
+          <div>
+            <p class="sub" style="margin-bottom:1.25rem">The whole mark is one mirrored cubic path with three simple dots. No fonts, gradients, shadows or fine lines to break down at browser sizes.</p>
+            <ul class="spec-list">
+              <li><strong>Tile</strong><span>512 source: inset 16, radius 112; maskable source is full bleed</span></li>
+              <li><strong>Ribbon</strong><span>One continuous bone stroke; width 44 at 512, round caps and joins</span></li>
+              <li><strong>Spools</strong><span>Amber circles r 28 at x 152 and 360; y 256</span></li>
+              <li><strong>Loop point</strong><span>Recording-red circle r 20 at center 256,256</span></li>
+              <li><strong>Small cut</strong><span>16px export uses heavier 6.5 stroke and one amber center dot r 3.5</span></li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section aria-labelledby="colors">
+        <div class="kicker"><span>05 / Palette</span></div>
+        <h2 id="colors">Four tokens, nothing extra</h2>
+        <div class="swatches">
+          <div class="swatch"><div class="chip" style="background:#1a1411"></div><div class="meta"><b>Walnut</b><code>#1a1411</code></div></div>
+          <div class="swatch"><div class="chip" style="background:#efe7da"></div><div class="meta"><b>Bone</b><code>#efe7da</code></div></div>
+          <div class="swatch"><div class="chip" style="background:#f0a23b"></div><div class="meta"><b>Amber</b><code>#f0a23b</code></div></div>
+          <div class="swatch"><div class="chip" style="background:#c9211c"></div><div class="meta"><b>Rec red</b><code>#c9211c</code></div></div>
+        </div>
+      </section>
+
+      <section aria-labelledby="rules">
+        <div class="kicker"><span>06 / Use it right</span></div>
+        <h2 id="rules">Rules of the loop</h2>
+        <div class="rules">
+          <article class="card">
+            <strong>Do</strong>
+            <ul>
+              <li>Use <code>favicon.svg</code> or the ICO for browser tabs, bookmarks and shortcuts.</li>
+              <li>Use the dedicated 16px small cut for 16px outputs; use the full mark from 32px up.</li>
+              <li>Use maskable exports for adaptive Android, PWA and Apple touch icons.</li>
+              <li>Keep the ribbon, amber spools, red loop point and walnut tile together as one mark.</li>
+            </ul>
+          </article>
+          <article class="card dont">
+            <strong>Don't</strong>
+            <ul>
+              <li>Don't recolor the ribbon, spools, loop point or tile separately.</li>
+              <li>Don't add grooves, a vinyl sleeve, an 87 numeral or waveform bars back into the icon.</li>
+              <li>Don't use the three-dot mark at 16px; it loses clarity.</li>
+              <li>Don't stretch the mark or change the tile corner radius.</li>
+            </ul>
+          </article>
+        </div>
+      </section>
+
+      <section aria-labelledby="files">
+        <div class="kicker"><span>07 / Files</span></div>
+        <h2 id="files">Design pack contents</h2>
+        <div class="table-wrap">
+          <table class="files">
+            <thead><tr><th>File</th><th>Size</th><th>Use</th></tr></thead>
+            <tbody>
+              <tr><td>favicon.svg</td><td>Vector · 64</td><td>Standard tape-loop browser mark</td></tr>
+              <tr><td>favicon-small.svg</td><td>Vector · 64</td><td>Dedicated 16px small cut source</td></tr>
+              <tr><td>favicon.ico</td><td>16 / 32 / 48</td><td>Legacy browser fallback</td></tr>
+              <tr><td>favicon-16x16.png · favicon-32x32.png · favicon-48x48.png</td><td>PNG</td><td>Tab, taskbar and shortcut exports</td></tr>
+              <tr><td>icon.svg · icon-192.png · icon-512.png</td><td>Vector / PNG</td><td>Rounded app icon for regular surfaces</td></tr>
+              <tr><td>maskable.svg · icon-maskable-*.png</td><td>Vector / 192 / 512</td><td>Adaptive / maskable install icons</td></tr>
+              <tr><td>apple-touch-icon.png</td><td>180 × 180</td><td>iOS home screen</td></tr>
+              <tr><td>safari-pinned-tab.svg</td><td>Vector mask</td><td>Safari pinned tab (rec red)</td></tr>
+              <tr><td>site.webmanifest</td><td>JSON</td><td>Install metadata and icon list</td></tr>
+              <tr><td>preview.html · README.md</td><td>Docs</td><td>This sheet and usage/rebuild notes</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <span>Studio Eighty7 · Tape Loop favicon pack v2.0 · 2026-12-27</span>
+      <span>Walnut · bone ribbon · amber spools · red loop point</span>
+    </footer>
+  </div>
+</body>
+</html>
