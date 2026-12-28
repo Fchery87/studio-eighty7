@@ -12,7 +12,7 @@ const PlaybackButton: React.FC<{ placement: 'hero' | 'header' | 'listen' }> = ({
   const playing = status === 'playing';
   const Icon = retry ? RotateCcw : loading ? X : playing ? Pause : Play;
   const label = retry ? 'Retry' : loading ? 'Cancel' : playing ? 'Pause' : 'Play';
-  const style = hero ? 'min-w-[11.5rem] gap-2 px-6 py-3 font-semibold hover:underline'
+  const style = hero ? 'min-w-[clamp(8rem,14vw,11.5rem)] gap-2 px-4 py-3 font-bold hover:underline'
     : placement === 'header' ? 'size-11' : 'size-16';
 
   return (

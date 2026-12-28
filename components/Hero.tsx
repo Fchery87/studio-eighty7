@@ -1,12 +1,32 @@
-import React from 'react';
+import React, { useEffect, useRef, useState } from 'react';
+import { formatTime } from './player/formatTime';
 import PlaybackButton from './player/PlaybackButton';
 import { isPlayable } from './player/playback';
 import { usePlayer } from './player/PlayerProvider';
 
-const PHOTO = 'https://images.unsplash.com/photo-1598488035139-bdbb2231ce04?auto=format&fit=crop&q=70';
+const bars = [8, 15, 25, 16, 36, 54, 29, 68, 92, 63, 48, 80, 57, 30, 43, 21, 12, 24, 34, 28, 62, 84, 55, 96, 75, 42, 69, 34, 24, 45, 28, 16];
 
 const Hero: React.FC = () => {
-  const { track, loadStatus, status, playbackError } = usePlayer();
+  const { track, loadStatus, status, playbackError, motionEnabled, toggleMotion, currentTime } = usePlayer();
+  const vinyl = useRef<HTMLDivElement>(null);
+  const waveform = useRef<HTMLDivElement>(null);
+  const [visible, setVisible] = useState(false);
+
+  useEffect(() => {
+    const updateVisibility = () => setVisible(!document.hidden);
+    updateVisibility();
+    document.addEventListener('visibilitychange', updateVisibility);
+    // On stacked layouts the waveform can leave the viewport before the record.
+    const observer = new IntersectionObserver(entries => {
+      for (const entry of entries) entry.target.toggleAttribute('data-in-view', entry.intersectionRatio >= 0.001);
+    }, { threshold: 0.001 });
+    observer.observe(vinyl.current);
+    observer.observe(waveform.current);
+    return () => {
+      observer.disconnect();
+      document.removeEventListener('visibilitychange', updateVisibility);
+    };
+  }, []);
   const message = loadStatus === 'loading' ? 'Loading tracks…'
     : loadStatus === 'error' ? 'Couldn’t load tracks. Try again.'
     : !isPlayable(track) ? 'No playable tracks available.'
@@ -14,41 +34,56 @@ const Hero: React.FC = () => {
     : `${status === 'loading' ? 'Loading' : status === 'playing' ? 'Playing' : 'Paused'}: ${track.title}`;
 
   return (
-    <section className="relative isolate flex min-h-[calc(100svh-64px)] max-h-[860px] items-end overflow-hidden">
-      <img
-        src={`${PHOTO}&w=1600`}
-        srcSet={`${PHOTO}&w=800 800w, ${PHOTO}&w=1600 1600w, ${PHOTO}&w=2400 2400w`}
-        sizes="100vw"
-        alt="Recording studio control room with guitars on the wall"
-        fetchPriority="high"
-        className="absolute inset-0 -z-10 h-full w-full object-cover object-[70%_center]"
-      />
-      {/* Keeps the copy legible over the brightest parts of the photo */}
-      <div
-        aria-hidden="true"
-        className="absolute inset-0 -z-10 bg-gradient-to-t from-walnut from-25% via-walnut/80 via-55% to-walnut/10 md:bg-gradient-to-r md:from-walnut md:from-0% md:via-walnut/70 md:via-45% md:to-transparent"
-      />
-
-      <div className="mx-auto w-full max-w-[1200px] px-6 pb-16 pt-40 md:pb-24">
-        <h1 className="display max-w-[14ch] text-[clamp(2.75rem,6vw,5.5rem)] leading-[0.95] text-bone">
-          Records made right here.
+    <section
+      data-motion={status === 'playing' && visible && motionEnabled}
+      className="mx-auto flex min-h-[calc(100svh-64px)] w-[88%] max-w-[1280px] items-center justify-between gap-[3vw] py-12 max-[821px]:flex-col max-[821px]:justify-center max-[821px]:gap-8 max-[821px]:py-8"
+    >
+      <div className="w-full min-w-0 max-[821px]:max-w-[34rem]">
+        <p className="flex items-center gap-3 text-xs font-bold tracking-[.14em] text-amber uppercase">
+          Side A <span className="h-px w-9 bg-amber" /> Studio sessions
+        </p>
+        <h1 className="sleeve-title display my-6">
+          Records made right here<span className="text-amber">.</span>
         </h1>
-        <p className="mt-6 max-w-[38ch] text-lg text-bone/80">
+        <p className="max-w-[42ch]">
           Production, mixing and mastering for hip-hop, trap, R&B, kompa and afro artists.
         </p>
-        <div className="mt-8 flex flex-wrap gap-3">
+        <div className="mt-7 flex flex-wrap gap-3 text-base font-bold">
           <PlaybackButton placement="hero" />
           <a
             href="#book"
-            className="inline-flex items-center rounded-md border border-bone bg-walnut/40 px-6 py-3 font-semibold text-bone backdrop-blur-sm"
+            className="inline-flex items-center rounded-full border border-bone px-5 py-3 hover:underline"
           >
             Book a session
           </a>
         </div>
-        <div className="mt-3 w-fit max-w-full break-words rounded bg-walnut px-2 text-amber">
-          <p role="status">{!playbackError && message}</p>
-          <p role="alert">{playbackError && `This track couldn’t play. Try again. ${track.title}`}</p>
+        <div aria-hidden="true" ref={waveform} className="waveform mt-7 flex h-10 items-center gap-[2px] text-dust">
+          {[...bars, ...bars.slice().reverse()].map((height, i) => (
+            <i key={i} className="flex-1 bg-current" style={{ height: `${height}%`, animationDelay: `${(i * 137) % 650}ms` }} />
+          ))}
         </div>
+        <div className="mt-1 flex items-center gap-3 text-base">
+          <span className="data text-amber" role="timer" aria-label="Elapsed time">{formatTime(currentTime)}</span>
+          <div className="min-w-0 flex-1 break-words">
+            <p role="status">{!playbackError && message}</p>
+            <p role="alert" className="text-amber">{playbackError && `This track couldn’t play. Try again. ${track.title}`}</p>
+          </div>
+          <button type="button" className="min-h-11 shrink-0 text-xs font-bold text-dust hover:underline" aria-pressed={motionEnabled} onClick={toggleMotion}>
+            Motion <span aria-hidden="true">{motionEnabled ? 'on' : 'off'}</span>
+          </button>
+        </div>
+      </div>
+      <div aria-hidden="true" ref={vinyl} className="vinyl grid aspect-square w-[min(43vw,626px)] shrink-0 place-items-center rounded-full max-[821px]:w-[min(65vw,340px)]">
+        <svg viewBox="0 0 200 200" className="w-2/5 rounded-full bg-amber fill-walnut text-center font-black">
+          <circle cx="100" cy="100" r="93" fill="none" className="stroke-walnut" />
+          <path id="imprint" d="M 21 100 A 79 79 0 0 1 179 100" fill="none" />
+          <text fontSize="12" letterSpacing="3" textAnchor="middle">
+            <textPath href="#imprint" startOffset="50%">STUDIO EIGHTY7</textPath>
+          </text>
+          <text x="94" y="139" fontSize="110" letterSpacing="-12" textAnchor="middle">87</text>
+          <circle cx="100" cy="100" r="5" className="fill-bone stroke-walnut" />
+          <text x="100" y="171" fontSize="11" letterSpacing="2" textAnchor="middle">SIDE A</text>
+        </svg>
       </div>
     </section>
   );
