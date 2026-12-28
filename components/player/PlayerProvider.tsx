@@ -12,6 +12,7 @@ import React, {
 import { fetchTracks } from '@/services/wordpressService';
 import type { Remote, Track } from '@/types';
 import { formatTime } from './formatTime';
+import { acceptsEvent } from './media';
 import { useRemote } from '../useRemote';
 
 import { initialState, isPlayable, playbackError, reducer, type PlayerState } from './playback';
@@ -53,6 +54,8 @@ export const PlayerProvider: React.FC<{ children: React.ReactNode }> = ({
   const [durations, setDurations] = useState<Record<string, string>>({});
 
   const audioRef = useRef<HTMLAudioElement>(null);
+  const failedSource = useRef('');
+  const failed = status === 'error';
   const track = tracks[index];
 
   // Layout effect so the list never paints as "ready" with zero tracks
@@ -80,18 +83,25 @@ export const PlayerProvider: React.FC<{ children: React.ReactNode }> = ({
     };
   }, [tracks]);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const audio = audioRef.current;
     if (!audio) return;
-    if (wantsPlay) {
-      audio.play().then(
-        () => dispatch({ type: 'playing', attempt }),
-        () => dispatch({ type: 'failed', attempt })
-      );
-    } else {
+    if (!wantsPlay) {
+      failedSource.current = failed ? audio.src : '';
       audio.pause();
+      return;
     }
-  }, [attempt, wantsPlay]);
+    if (failedSource.current === audio.src) audio.load();
+    failedSource.current = '';
+    if (audio.ended) audio.currentTime = 0;
+    audio.play().then(
+      () => {
+        if (acceptsEvent(audio, 'playing')) dispatch({ type: 'playing', attempt });
+      },
+      () => dispatch({ type: 'failed', attempt })
+    );
+    // Buffering and confirmation change status within the same play attempt.
+  }, [attempt, wantsPlay, failed]);
 
   useEffect(() => {
     setDuration(0);
@@ -190,9 +200,33 @@ export const PlayerProvider: React.FC<{ children: React.ReactNode }> = ({
         ref={audioRef}
         src={track?.audioUrl.trim() || undefined}
         preload="metadata"
-        onTimeUpdate={(e) => dispatch({ type: 'time', seconds: e.currentTarget.currentTime })}
-        onLoadedMetadata={(e) => setDuration(e.currentTarget.duration)}
-        onEnded={() => dispatch({ type: 'ended', attempt })}
+        onTimeUpdate={({ currentTarget: audio }) => {
+          if (audio.currentSrc === audio.src && !audio.ended) dispatch({ type: 'time', seconds: audio.currentTime });
+        }}
+        onLoadedMetadata={({ currentTarget: audio }) => {
+          if (audio.currentSrc === audio.src && Number.isFinite(audio.duration)) setDuration(audio.duration);
+        }}
+        onPause={({ currentTarget: audio }) => {
+          if (wantsPlay && acceptsEvent(audio, 'pause')) dispatch({ type: 'paused', attempt });
+        }}
+        onPlay={({ currentTarget: audio, isTrusted }) => {
+          // A fresh browser play command can resume a paused session. A late
+          // playing event alone must never undo cancellation.
+          if (isTrusted && status === 'paused' && acceptsEvent(audio, 'play')) toggle();
+        }}
+        onPlaying={({ currentTarget: audio }) => {
+          if (!wantsPlay) audio.pause();
+          else if (acceptsEvent(audio, 'playing')) dispatch({ type: 'playing', attempt });
+        }}
+        onWaiting={({ currentTarget: audio }) => {
+          if (acceptsEvent(audio, 'waiting')) dispatch({ type: 'waiting', attempt });
+        }}
+        onError={({ currentTarget: audio }) => {
+          if (acceptsEvent(audio, 'error')) dispatch({ type: 'failed', attempt });
+        }}
+        onEnded={({ currentTarget: audio }) => {
+          if (acceptsEvent(audio, 'ended')) dispatch({ type: 'ended', attempt });
+        }}
       />
     </PlayerContext.Provider>
   );

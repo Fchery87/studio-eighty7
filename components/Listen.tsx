@@ -1,5 +1,7 @@
 import React from 'react';
-import { Play, Pause, SkipBack, SkipForward, Volume2, VolumeX } from 'lucide-react';
+import { SkipBack, SkipForward, Volume2, VolumeX } from 'lucide-react';
+import PlaybackButton from './player/PlaybackButton';
+import { isPlayable } from './player/playback';
 import { usePlayer } from './player/PlayerProvider';
 import { formatTime } from './player/formatTime';
 import LoadError from './LoadError';
@@ -12,6 +14,7 @@ const Listen: React.FC = () => {
     tracks,
     loadStatus,
     retryTracks,
+    retryPlayback,
     index,
     track,
     status,
@@ -44,8 +47,8 @@ const Listen: React.FC = () => {
               <div key={i} className="h-[72px] rounded-md bg-panel" />
             ))}
           </div>
-        ) : tracks.length === 0 ? (
-          <p className="text-dust">No tracks yet. Check back soon.</p>
+        ) : !isPlayable(track) ? (
+          <p className="text-dust">No playable tracks available. Check back soon.</p>
         ) : (
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-8">
             <ul className="lg:col-span-7 border-t border-line">
@@ -56,8 +59,8 @@ const Listen: React.FC = () => {
                     <button
                       type="button"
                       aria-pressed={current}
-                      disabled={!t.audioUrl}
-                      onClick={() => (current ? toggle() : select(i))}
+                      disabled={!isPlayable(t)}
+                      onClick={current ? (status === 'error' ? retryPlayback : toggle) : () => select(i)}
                       className={`grid w-full grid-cols-[1.5rem_3rem_1fr_auto] md:grid-cols-[1.5rem_3rem_1fr_6rem_3rem] items-center gap-4 px-3 py-3 text-left disabled:opacity-50 ${
                         current ? 'bg-panel' : 'hover:bg-panel/60'
                       }`}
@@ -123,26 +126,22 @@ const Listen: React.FC = () => {
                     <button type="button" aria-label="Previous track" onClick={prev} className="p-3 text-dust hover:text-bone">
                       <SkipBack size={24} />
                     </button>
-                    <button
-                      type="button"
-                      aria-label={playing ? 'Pause' : 'Play'}
-                      onClick={toggle}
-                      disabled={!track.audioUrl}
-                      className="flex size-16 items-center justify-center rounded-full bg-rec text-bone disabled:opacity-50"
-                    >
-                      {playing ? <Pause size={28} /> : <Play size={28} className="ml-1" />}
-                    </button>
+                    <PlaybackButton placement="listen" />
                     <button type="button" aria-label="Next track" onClick={next} className="p-3 text-dust hover:text-bone">
                       <SkipForward size={24} />
                     </button>
                   </div>
 
+                  <p className="min-h-7 text-center text-amber">
+                    {status === 'loading' && 'Loading…'}
+                    {status === 'error' && 'This track couldn’t play. Try again.'}
+                  </p>
                   <div className="mt-6 flex items-center gap-3">
                     <button
                       type="button"
                       aria-label={muted ? 'Unmute' : 'Mute'}
                       onClick={toggleMute}
-                      className="text-dust hover:text-bone"
+                      className="grid size-11 shrink-0 place-items-center text-dust hover:text-bone"
                     >
                       {level === 0 ? <VolumeX size={20} /> : <Volume2 size={20} />}
                     </button>

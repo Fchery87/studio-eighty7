@@ -23,7 +23,7 @@ type PlayerAction =
   | { type: 'toggleMotion' }
   | { type: 'volume'; value: number }
   | { type: 'time'; seconds: number }
-  | { type: 'playing' | 'waiting' | 'failed' | 'ended'; attempt: number };
+  | { type: 'playing' | 'paused' | 'waiting' | 'failed' | 'ended'; attempt: number };
 
 export const isPlayable = (track: Track | undefined) => Boolean(track?.audioUrl.trim());
 
@@ -58,6 +58,7 @@ export const reducer = (state: PlayerState, action: PlayerAction): PlayerState =
     }
     case 'retryPlayback':
       return state.status === 'error' ? start(state) : state;
+    case 'paused':
     case 'toggle':
       if (!isPlayable(state.tracks[state.index])) return state;
       return state.wantsPlay

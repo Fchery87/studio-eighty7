@@ -9,6 +9,21 @@ const tracks: Track[] = ['/a.wav', '  ', '/c.wav'].map((audioUrl, i) => ({
 const ready = reducer(initialState, { type: 'loaded', tracks });
 const pending = reducer(ready, { type: 'toggle' });
 
+test('external pause cancels only the active attempt and preserves position for resume', () => {
+  const active = reducer(pending, { type: 'playing', attempt: pending.attempt });
+  const position = reducer(active, { type: 'time', seconds: 4 });
+  const pause = { type: 'paused', attempt: active.attempt } as const;
+  const paused = reducer(position, pause);
+  assert.equal(paused.status, 'paused');
+  assert.equal(paused.wantsPlay, false);
+  assert.ok(paused.attempt > active.attempt);
+  assert.equal(reducer(paused, pause), paused);
+  const resumed = reducer(paused, { type: 'toggle' });
+  assert.equal(resumed.currentTime, 4);
+  assert.equal(reducer(resumed, pause), resumed);
+  assert.equal(reducer(resumed, { type: 'failed', attempt: active.attempt }), resumed);
+});
+
 test('natural end skips gaps; replay starts at zero while resume keeps position', () => {
   const next = reducer(pending, { type: 'ended', attempt: pending.attempt });
   assert.equal(next.index, 2);

@@ -1,18 +1,17 @@
 import React from 'react';
-import { Play, Pause } from 'lucide-react';
+import PlaybackButton from './player/PlaybackButton';
+import { isPlayable } from './player/playback';
 import { usePlayer } from './player/PlayerProvider';
 
 const PHOTO = 'https://images.unsplash.com/photo-1598488035139-bdbb2231ce04?auto=format&fit=crop&q=70';
 
 const Hero: React.FC = () => {
-  const { tracks, index, status, select, toggle } = usePlayer();
-  const latestPlaying = status === 'playing' && index === 0;
-  const canPlay = Boolean(tracks[0]?.audioUrl);
-
-  const playLatest = () => {
-    if (index === 0 && status !== 'idle') toggle();
-    else select(0);
-  };
+  const { track, loadStatus, status, playbackError } = usePlayer();
+  const message = loadStatus === 'loading' ? 'Loading tracks…'
+    : loadStatus === 'error' ? 'Couldn’t load tracks. Try again.'
+    : !isPlayable(track) ? 'No playable tracks available.'
+    : status === 'idle' ? track.title
+    : `${status === 'loading' ? 'Loading' : status === 'playing' ? 'Playing' : 'Paused'}: ${track.title}`;
 
   return (
     <section className="relative isolate flex min-h-[calc(100svh-64px)] max-h-[860px] items-end overflow-hidden">
@@ -38,21 +37,17 @@ const Hero: React.FC = () => {
           Production, mixing and mastering for hip-hop, trap, R&B, kompa and afro artists.
         </p>
         <div className="mt-8 flex flex-wrap gap-3">
-          <button
-            type="button"
-            onClick={playLatest}
-            disabled={!canPlay}
-            className="inline-flex min-w-[11.5rem] items-center justify-center gap-2 rounded-md bg-rec px-6 py-3 font-semibold text-bone disabled:opacity-50"
-          >
-            {latestPlaying ? <Pause size={18} /> : <Play size={18} />}
-            {latestPlaying ? 'Pause' : 'Play the latest'}
-          </button>
+          <PlaybackButton placement="hero" />
           <a
             href="#book"
             className="inline-flex items-center rounded-md border border-bone bg-walnut/40 px-6 py-3 font-semibold text-bone backdrop-blur-sm"
           >
             Book a session
           </a>
+        </div>
+        <div className="mt-3 w-fit max-w-full break-words rounded bg-walnut px-2 text-amber">
+          <p role="status">{!playbackError && message}</p>
+          <p role="alert">{playbackError && `This track couldn’t play. Try again. ${track.title}`}</p>
         </div>
       </div>
     </section>
