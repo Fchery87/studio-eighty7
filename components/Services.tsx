@@ -1,4 +1,5 @@
 import React from 'react';
+import { ArrowUpRight } from 'lucide-react';
 import type { Remote, Service } from '@/types';
 import LoadError from './LoadError';
 
@@ -11,32 +12,39 @@ interface ServicesProps {
 const Services: React.FC<ServicesProps> = ({ services, onRetry, onBook }) => {
   return (
     <section id="services" className="py-20 md:py-28">
-      <div className="mx-auto max-w-[1200px] px-6">
+      <div className="mx-auto w-[88%] max-w-[1280px]">
         <h2 className="display text-4xl md:text-6xl mb-12">Services</h2>
 
-        {services.status === 'error' ? (
-          <LoadError what="services" onRetry={onRetry} />
-        ) : services.status === 'loading' ? (
-          <div className="grid gap-px" aria-hidden="true">
-            {Array.from({ length: 3 }, (_, i) => (
-              <div key={i} className="h-32 rounded-md bg-panel" />
-            ))}
+        {services.status !== 'ready' || !services.data.length ? (
+          <div className="space-y-4">
+            {services.status === 'error' ? (
+              <LoadError what="services" onRetry={onRetry} />
+            ) : (
+              <p role="status" className="text-dust">
+                {services.status === 'loading' ? 'Loading services…' : 'No services listed right now.'}
+              </p>
+            )}
+            <a href="#book" className="inline-flex min-h-11 items-center font-bold hover:underline">
+              Book a session
+            </a>
           </div>
         ) : (
-          <ul>
+          <ul className="grid border-t-2 border-bone min-[821px]:grid-cols-[repeat(auto-fit,minmax(18rem,1fr))]">
             {services.data.map((service) => (
-              <li
-                key={service.id}
-                className="grid grid-cols-1 md:grid-cols-12 gap-4 md:gap-8 items-start border-t border-line py-8"
-              >
-                <h3 className="display text-4xl md:col-span-5">{service.title}</h3>
-                <p className="text-dust md:col-span-5 max-w-[65ch]">{service.description}</p>
+              <li key={service.id} className="min-w-0 border-b border-line">
                 <button
                   type="button"
                   onClick={() => onBook(service.title)}
-                  className="justify-self-start whitespace-nowrap md:justify-self-end font-semibold text-amber hover:underline"
+                  aria-label={`Book ${service.title}`}
+                  className="group flex h-full w-full items-start justify-between gap-4 px-2 py-5 text-left hover:bg-panel"
                 >
-                  Book this
+                  <span className="min-w-0 wrap-anywhere">
+                    <span className="block text-[clamp(21px,2.8vw,40px)] font-bold leading-tight tracking-tight group-hover:underline">
+                      {service.title}
+                    </span>
+                    {service.description && <span className="mt-2 block text-dust">{service.description}</span>}
+                  </span>
+                  <ArrowUpRight size={26} aria-hidden="true" className="shrink-0" />
                 </button>
               </li>
             ))}

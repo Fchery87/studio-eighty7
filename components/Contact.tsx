@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { z } from 'zod';
 import type { Service } from '@/types';
 
@@ -39,6 +39,7 @@ interface ContactResponse {
 interface ContactProps {
   services: Service[] | null;
   selectedService: string | null;
+  serviceFocusRequest: number;
   onSelectService: (title: string) => void;
 }
 
@@ -47,6 +48,7 @@ const OTHER_SERVICE = 'Something else';
 const Contact: React.FC<ContactProps> = ({
   services,
   selectedService,
+  serviceFocusRequest,
   onSelectService,
 }) => {
   const [formData, setFormData] = useState<FormData>({
@@ -58,6 +60,22 @@ const Contact: React.FC<ContactProps> = ({
   const [isSubmitted, setIsSubmitted] = useState(false);
   const [errors, setErrors] = useState<FormErrors>({});
   const [submitError, setSubmitError] = useState<string | null>(null);
+  const checkedService = useRef<HTMLInputElement>(null);
+  const handledFocusRequest = useRef(0);
+
+  // Only service rows request focus, including when the same title is chosen again.
+  useEffect(() => {
+    if (serviceFocusRequest === handledFocusRequest.current) return;
+    if (isSubmitted) {
+      // Wait until the form replaces the confirmation before consuming the request.
+      setIsSubmitted(false);
+      return;
+    }
+    handledFocusRequest.current = serviceFocusRequest;
+    const radio = checkedService.current;
+    radio?.focus({ preventScroll: true });
+    radio?.labels?.[0]?.scrollIntoView({ block: 'center' });
+  }, [serviceFocusRequest, isSubmitted]);
 
   // Sanitize input to prevent XSS
   const sanitizeInput = (value: string): string => {
@@ -141,7 +159,7 @@ const Contact: React.FC<ContactProps> = ({
   };
 
   const isFormValid = formData.name.length >= 2 && formData.email.includes('@') && formData.message.length >= 10;
-  const options = [...(services ?? []).map((service) => service.title), OTHER_SERVICE];
+  const options = [...new Set([...(services ?? []).map((service) => service.title), OTHER_SERVICE])];
 
   const fieldClass = (field: keyof FormData) =>
     `w-full rounded-md border bg-walnut px-4 py-3 text-bone placeholder:text-dust ${
@@ -192,12 +210,13 @@ const Contact: React.FC<ContactProps> = ({
             <form onSubmit={handleSubmit} className="space-y-6" noValidate>
               {submitError && <p role="alert">{submitError}</p>}
 
-              <fieldset>
+              <fieldset className="min-w-0">
                 <legend className="mb-2 text-sm text-dust">What do you need?</legend>
                 <div className="flex flex-wrap gap-2">
                   {options.map((option) => (
-                    <label key={option}>
+                    <label key={option} className="relative min-w-0">
                       <input
+                        ref={selectedService === option ? checkedService : null}
                         type="radio"
                         name="service"
                         value={option}
@@ -205,7 +224,7 @@ const Contact: React.FC<ContactProps> = ({
                         onChange={() => onSelectService(option)}
                         className="peer sr-only"
                       />
-                      <span className="block cursor-pointer rounded-full border border-line px-4 py-2 text-sm peer-checked:border-bone peer-checked:bg-bone peer-checked:text-walnut peer-focus-visible:outline-2 peer-focus-visible:outline-offset-3 peer-focus-visible:outline-amber">
+                      <span className="flex min-h-11 items-center cursor-pointer rounded-3xl border border-dust px-4 py-2 text-sm wrap-anywhere peer-checked:border-bone peer-checked:bg-bone peer-checked:text-walnut peer-focus-visible:outline-2 peer-focus-visible:outline-offset-3 peer-focus-visible:outline-amber">
                         {option}
                       </span>
                     </label>

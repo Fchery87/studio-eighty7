@@ -17,6 +17,7 @@ const App: React.FC = () => {
   const [services, retryServices] = useRemote(fetchServices);
   const [remoteAlbums] = useRemote(fetchAlbums);
   const [selectedService, setSelectedService] = useState<string | null>(null);
+  const [serviceFocusRequest, setServiceFocusRequest] = useState(0);
 
   // Records are optional, so a failed load hides the section instead of showing an error
   const albums = remoteAlbums.status === 'ready' ? remoteAlbums.data : [];
@@ -27,7 +28,7 @@ const App: React.FC = () => {
 
   const bookService = (title: string) => {
     setSelectedService(title);
-    document.getElementById('book')?.scrollIntoView();
+    setServiceFocusRequest((request) => request + 1);
   };
 
   return (
@@ -44,6 +45,7 @@ const App: React.FC = () => {
           <Contact
             services={services.status === 'ready' ? services.data : null}
             selectedService={selectedService}
+            serviceFocusRequest={serviceFocusRequest}
             onSelectService={setSelectedService}
           />
         </main>
